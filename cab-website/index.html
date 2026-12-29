@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safar Cabs India</title>
+<meta name="claude:search" content="Demo website for an India cab service. Visitors estimate a fare, filter destinations, compare cars and prepare a booking message. Yellow and black milestone styling with real photos and a taxi scroll-progress bar.">
+<meta name="description" content="Outstation, airport and local cabs across India. Check a fare, pick a car and send your booking.">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#home"><span class="stone"></span>Safar Cabs</a>
+  <nav><a href="#fare">Fare</a><a href="#places">Destinations</a><a href="#fleet">Fleet</a><a href="#safety">Safety</a><a href="#faq">FAQ</a></nav>
+  <a class="btn" href="#book">Book a cab</a>
+</header>
+
+<section class="hero" id="home">
+  <img src="images/hero-jaipur.jpg" alt="Hawa Mahal in Jaipur with riders and auto-rickshaws on the street" id="heroImg">
+  <div class="heroText">
+    <h1>Any city in your plan. One cab to get there.</h1>
+    <p>Outstation trips, airport transfers, local hire and holiday tours across India, with a driver who knows the road.</p>
+    <p class="row"><a class="btn" href="#fare">Check my fare</a><a class="btn ghost" href="#places">See destinations</a></p>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div id="ticker"></div></div>
+
+<main>
+<section class="band yellow" id="fare">
+  <h2>What will the trip cost?</h2>
+  <p class="lead">Pick a route and a car. The estimate updates as you choose.</p>
+  <div class="calc">
+    <form id="calc" onsubmit="return false">
+      <label for="route">Route</label><select id="route"></select>
+      <label for="car">Car</label><select id="car"></select>
+      <fieldset><legend>Trip</legend>
+        <label class="chip"><input type="radio" name="trip" value="1" checked><span>One way</span></label>
+        <label class="chip"><input type="radio" name="trip" value="2"><span>Round trip</span></label>
+      </fieldset>
+    </form>
+    <div class="ticket" aria-live="polite">
+      <p id="routeName"></p>
+      <p class="price" id="price"></p>
+      <p id="breakup"></p>
+      <button class="btn dark" id="useFare">Book this trip</button>
+      <small>Sample rates. Tolls, parking, state permit and GST are extra.</small>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="places">
+  <h2>Where do you want to go?</h2>
+  <p class="lead">Filter by the kind of trip, then tap a place to start a booking.</p>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="band dark" id="services">
+  <h2>Five ways to ride with us</h2>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="panel" id="panel" role="tabpanel"></div>
+</section>
+
+<section class="band" id="fleet">
+  <h2>Choose a car that fits your group</h2>
+  <p class="lead">Slide to set the number of passengers. Cars that fit stay lit.</p>
+  <label for="pax" class="paxLabel">Passengers: <b id="paxOut">3</b></label>
+  <input type="range" id="pax" min="1" max="12" value="3">
+  <div class="fleet" id="cars"></div>
+</section>
+
+<section class="split" id="safety">
+  <img src="images/driver.jpg" alt="Driver's hands on the steering wheel at dusk" loading="lazy">
+  <div class="band">
+    <h2>Safety you can check before you sit down</h2>
+    <ul class="ticks">
+      <li><b>Verified drivers.</b> Licence and ID checked before the first trip.</li>
+      <li><b>Start code.</b> The ride begins only after you share your one-time code.</li>
+      <li><b>Live location.</b> Send your family a link to follow the journey.</li>
+      <li><b>Night travel care.</b> Rest breaks and a support line that stays open.</li>
+      <li><b>Clean cars.</b> Permit, insurance and fitness papers kept current.</li>
+      <li><b>No surprise charges.</b> Extras are listed before you confirm.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band cream" id="how">
+  <h2>From booking to drop, four stops</h2>
+  <div class="road" id="road">
+    <span class="car">🚕</span>
+    <ol>
+      <li><h3>Tell us the trip</h3><p>Pickup, drop, date and car.</p></li>
+      <li><h3>Get the fare</h3><p>We confirm the price and what it covers.</p></li>
+      <li><h3>Meet your driver</h3><p>Name, number and car plate arrive before pickup.</p></li>
+      <li><h3>Ride and pay</h3><p>Pay by UPI, card or cash, then keep the bill.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <h2>Questions travellers ask</h2>
+  <details><summary>Are tolls and taxes included?</summary><p>No. Tolls, parking, state permit and GST are added as per actual charges and shown on your bill.</p></details>
+  <details><summary>Can I stop on the way?</summary><p>Yes. Tell the driver for short meal or photo stops. Extra sightseeing that adds distance is billed per km.</p></details>
+  <details><summary>How is a round trip charged?</summary><p>By total distance, plus a driver allowance for each day or night away.</p></details>
+  <details><summary>Can I cancel?</summary><p>Cancellation is free until the driver is assigned. After that a small fee may apply.</p></details>
+  <details><summary>Do you cover routes not listed here?</summary><p>Yes. Type your own pickup and drop in the booking form and we will quote it.</p></details>
+</section>
+
+<section class="band dark" id="book">
+  <h2>Ready when you are</h2>
+  <p class="lead">Fill this in and send it to us on WhatsApp, or copy the details.</p>
+  <form id="booking">
+    <label>Your name<input id="name" required autocomplete="name"></label>
+    <label>Mobile number<input id="phone" type="tel" required pattern="[0-9+ ]{10,15}" autocomplete="tel"></label>
+    <label>Pickup<input id="from" required></label>
+    <label>Drop<input id="to" required></label>
+    <label>Date<input id="date" type="date" required></label>
+    <label>Car<select id="bcar"></select></label>
+    <button class="btn">Prepare my booking</button>
+  </form>
+  <div id="done" hidden>
+    <pre id="summary"></pre>
+    <p class="row"><a class="btn" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" id="copy">Copy details</button></p>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <p class="logo"><span class="stone"></span>Safar Cabs</p>
+  <p>Outstation · Airport · Local hire · Tour packages · Corporate travel</p>
+  <p>Demo website: the business name, fares and policies are samples. Photos from Unsplash.</p>
+  <a href="#home">Back to the start ↑</a>
+</footer>
+
+<a class="float" href="#book">Book a cab</a>
+<div class="progress" aria-hidden="true"><i id="bar"></i><span id="taxi">🚕</span><b>🏁</b></div>
+<script src="app.js"></script>
+</body>
+</html>

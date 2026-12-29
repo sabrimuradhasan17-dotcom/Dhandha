@@ -60,3 +60,5 @@ Also from Pexels, under the Pexels License. Car pictures are representative (the
 | images/car-sedan.jpg | https://images.pexels.com/photos/15921828/pexels-photo-15921828.jpeg |
 | images/car-suv.jpg | https://images.pexels.com/photos/29057945/pexels-photo-29057945.jpeg |
 | images/car-tempo.jpg | https://images.pexels.com/photos/39075475/pexels-photo-39075475.jpeg |
+
+`images/slide-*.jpg` are larger copies of the Unsplash photos listed above, used in the hero slideshow.

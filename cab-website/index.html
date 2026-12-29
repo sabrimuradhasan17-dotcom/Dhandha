@@ -17,7 +17,8 @@
 </header>
 
 <section class="hero" id="home">
-  <img src="images/hero-jaipur.jpg" alt="Hawa Mahal in Jaipur with riders and auto-rickshaws on the street" id="heroImg">
+  <div class="slides" id="slides"><img class="on" src="images/hero-jaipur.jpg" alt="Hawa Mahal in Jaipur with riders and auto-rickshaws on the street"></div>
+  <div class="slideNav"><button type="button" id="pause" aria-label="Pause slideshow">❚❚</button><span id="dots"></span><b id="caption">Jaipur</b></div>
   <div class="heroText">
     <h1>Any city in your plan. One cab to get there.</h1>
     <p>Outstation trips, airport transfers, local hire and holiday tours across India, with a driver who knows the road.</p>
@@ -30,10 +31,23 @@
 <main>
 <section class="band yellow" id="fare">
   <h2>What will the trip cost?</h2>
-  <p class="lead">Pick a route and a car. The estimate updates as you choose.</p>
+  <p class="lead">Pick a popular route or build your own. The estimate updates as you choose.</p>
   <div class="calc">
     <form id="calc" onsubmit="return false">
-      <label for="route">Route</label><select id="route"></select>
+      <fieldset class="mode"><legend>Route type</legend>
+        <label class="chip"><input type="radio" name="mode" value="popular" checked><span>Popular route</span></label>
+        <label class="chip"><input type="radio" name="mode" value="own"><span>Build my own</span></label>
+      </fieldset>
+      <div id="popular"><label for="route">Route</label><select id="route"></select></div>
+      <div id="own" hidden>
+        <label for="ofrom">Pickup</label><input id="ofrom" list="placeList" placeholder="Where do we pick you up?" autocomplete="off">
+        <div id="stops"></div>
+        <button type="button" class="link" id="addStop">+ Add a stop</button>
+        <label for="oto">Drop</label><input id="oto" list="placeList" placeholder="Where to?" autocomplete="off">
+        <label for="km">Distance one way (km)</label><input id="km" type="number" min="1" max="8000" inputmode="numeric">
+        <p class="hint" id="kmHint">Filled in for places we know. You can change it.</p>
+      </div>
+      <label for="persons">Number of people</label><input id="persons" type="number" min="1" max="60" value="2">
       <label for="car">Car</label><select id="car"></select>
       <fieldset><legend>Trip</legend>
         <label class="chip"><input type="radio" name="trip" value="1" checked><span>One way</span></label>
@@ -154,6 +168,7 @@
     <label>Pickup<input id="from" required></label>
     <label>Drop<input id="to" required></label>
     <label>Date<input id="date" type="date" required></label>
+    <label>People<input id="bpeople" type="number" min="1" max="60" value="2" required></label>
     <label>Car<select id="bcar"></select></label>
     <button class="btn">Prepare my booking</button>
   </form>

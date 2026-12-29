@@ -121,14 +121,71 @@ function countTo(total) {
     if (k < 1) frame = requestAnimationFrame(step);
   })(t0);
 }
-function fare() {
-  const [from, to, km] = ROUTES[$('route').value], car = CARS[$('car').value];
-  const trip = +document.querySelector('[name=trip]:checked').value;
-  const total = km * trip * car[3] + (trip === 2 ? DRIVER_ALLOWANCE : 0);
-  $('routeName').textContent = `${from} ${trip === 2 ? '⇄' : '→'} ${to}, ${car[0]}`;
-  countTo(total);
-  $('breakup').textContent = `About ${km * trip} km × ₹${car[3]} per km` + (trip === 2 ? ` + ₹${DRIVER_ALLOWANCE} driver allowance (same day)` : '');
+// Approximate coordinates, used to estimate distance for custom routes.
+const GEO = {'agra':[27.18,78.01],'jaipur':[26.91,75.79],'delhi':[28.61,77.21],'mumbai':[19.08,72.88],'goa':[15.49,73.83],'kerala backwaters':[9.5,76.34],'golden temple, amritsar':[31.62,74.88],'amritsar':[31.63,74.87],'kashmir':[34.08,74.8],'srinagar':[34.08,74.8],'gulmarg':[34.05,74.38],'manali':[32.24,77.19],'bengaluru':[12.97,77.59],'hampi':[15.34,76.46],'mysuru':[12.3,76.64],'udaipur':[24.59,73.71],'jaisalmer':[26.92,70.9],'kolkata':[22.57,88.36],'hyderabad':[17.39,78.49],'khajuraho':[24.83,79.92],'konark':[19.89,86.09],'sanchi':[23.48,77.74],'ajanta and ellora':[20.02,75.18],'lucknow':[26.85,80.95],'ahmedabad':[23.02,72.57],'chennai':[13.08,80.27],'pune':[18.52,73.86],'chandigarh':[30.73,76.78],'guwahati':[26.14,91.74],'puducherry':[11.94,79.81],'gokarna':[14.55,74.32],'varkala':[8.73,76.71],'kanyakumari':[8.09,77.54],'puri':[19.81,85.83],'diu':[20.71,70.98],'visakhapatnam':[17.69,83.22],'ladakh':[34.15,77.58],'leh':[34.15,77.58],'munnar':[10.09,77.06],'shimla':[31.1,77.17],'darjeeling':[27.04,88.26],'ooty':[11.41,76.7],'gangtok':[27.33,88.61],'shillong':[25.58,91.89],'mount abu':[24.59,72.71],'coorg':[12.42,75.74],'mussoorie':[30.46,78.07],'kaziranga':[26.58,93.17],'jim corbett':[29.39,79.13],'ranthambore':[26.02,76.5],'sundarbans':[22.17,88.8],'gir':[21.12,70.82],'varanasi':[25.32,82.97],'kedarnath':[30.63,78.99],'madurai':[9.93,78.12],'tirupati':[13.63,79.42],'somnath':[20.89,70.4],'vaishno devi':[32.99,74.95],'rameswaram':[9.29,79.31],'kamakhya':[26.17,91.71],'jama masjid':[28.65,77.23],'ajmer sharif':[26.46,74.63],'haji ali':[18.98,72.81],'hazratbal':[34.13,74.84],'nagore dargah':[10.82,79.84],'basilica of bom jesus':[15.5,73.91],'velankanni':[10.68,79.85],'san thome basilica':[13.03,80.28],'all saints cathedral':[25.45,81.83],'hemkund sahib':[30.62,79.56],'anandpur sahib':[31.24,76.5],'patna sahib':[25.6,85.23],'hazur sahib, nanded':[19.15,77.32],'bodh gaya':[24.7,84.99],'sarnath':[25.38,83.02],'tawang monastery':[27.59,91.86],'hemis monastery':[33.91,77.7],'ranakpur':[25.12,73.47],'palitana':[21.52,71.82],'shravanabelagola':[12.86,76.49],'udvada':[20.48,72.89],'paradesi synagogue, kochi':[9.96,76.26],'kochi':[9.93,76.27],'alappuzha':[9.5,76.34],'lotus temple':[28.55,77.26]};
+function legKm(a, b) {
+  const p = GEO[a.trim().toLowerCase()], q = GEO[b.trim().toLowerCase()];
+  if (!p || !q) return null;
+  const r = Math.PI / 180, h = Math.sin((q[0] - p[0]) * r / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin((q[1] - p[1]) * r / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h)) * 1.3; // road distance is roughly 1.3 times the straight line
 }
+const choice = name => document.querySelector(`[name=${name}]:checked`).value;
+const stopList = () => [...$('stops').querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+let typedKm = false;
+
+function estimate() {
+  const points = [$('ofrom').value.trim(), ...stopList(), $('oto').value.trim()];
+  if (typedKm) return;
+  const legs = points.slice(1).map((p, i) => points[i] && p ? legKm(points[i], p) : null);
+  const known = legs.every(l => l !== null);
+  $('km').value = known ? Math.max(5, Math.round(legs.reduce((s, l) => s + l, 0) / 5) * 5) : '';
+  $('kmHint').textContent = known ? 'Estimated road distance. You can change it.' :
+    points[0] && points[points.length - 1] ? 'We do not know one of these places. Enter the distance in km.' : 'Filled in for places we know. You can change it.';
+}
+
+function route() {
+  if (choice('mode') === 'popular') { const [from, to, km] = ROUTES[$('route').value]; return {from, to, stops: [], km}; }
+  return {from: $('ofrom').value.trim(), to: $('oto').value.trim(), stops: stopList(), km: +$('km').value};
+}
+
+function fare() {
+  const own = choice('mode') === 'own';
+  $('own').hidden = !own; $('popular').hidden = own;
+  const {from, to, stops, km} = route(), car = CARS[$('car').value], trip = +choice('trip');
+  const people = Math.max(1, +$('persons').value || 1), cars = Math.ceil(people / car[1]);
+  const ready = from && to && km > 0;
+  $('useFare').disabled = !ready;
+  if (!ready) {
+    cancelAnimationFrame(frame);
+    $('routeName').textContent = 'Your own route';
+    $('price').textContent = '₹ —';
+    $('breakup').textContent = 'Add a pickup, a drop and the distance to see the fare.';
+    return;
+  }
+  const days = Math.max(1, Math.ceil(km * trip / 300));
+  const allowance = trip === 2 ? DRIVER_ALLOWANCE * days : 0;
+  $('routeName').textContent = `${[from, ...stops, to].join(' → ')}${trip === 2 ? ' and back' : ''}, ${cars > 1 ? cars + ' × ' : ''}${car[0]}`;
+  countTo((km * trip * car[3] + allowance) * cars);
+  $('breakup').textContent = `About ${km * trip} km × ₹${car[3]} per km` +
+    (allowance ? ` + ₹${allowance} driver allowance (${days} day${days > 1 ? 's' : ''})` : '') +
+    (cars > 1 ? `, × ${cars} vehicles for ${people} people` : '') + `. About ${rs((km * trip * car[3] + allowance) * cars / people)} per person.`;
+}
+$('addStop').onclick = () => {
+  if ($('stops').children.length >= 4) return;
+  const row = document.createElement('div'); row.className = 'stopRow';
+  row.innerHTML = '<input list="placeList" placeholder="Stop on the way" aria-label="Stop on the way" autocomplete="off"><button type="button" aria-label="Remove this stop">✕</button>';
+  row.querySelector('button').onclick = () => { row.remove(); typedKm = false; estimate(); fare(); };
+  $('stops').append(row); row.querySelector('input').focus(); typedKm = false; estimate(); fare();
+};
+$('calc').addEventListener('input', e => {
+  if (e.target.id === 'km') typedKm = true;
+  else if (e.target.closest('#own')) { typedKm = false; estimate(); }
+  if (e.target.id === 'persons') { // move up to a bigger car if the chosen one is too small
+    const n = +e.target.value, i = CARS.findIndex(c => c[1] >= n);
+    if (n > CARS[$('car').value][1]) $('car').value = i < 0 ? CARS.length - 1 : i;
+  }
+  fare();
+});
 $('calc').addEventListener('change', fare); fare();
 
 function goBook(from, to) {
@@ -137,7 +194,10 @@ function goBook(from, to) {
   $('book').scrollIntoView();
   $(from ? 'name' : 'from').focus({preventScroll: true});
 }
-$('useFare').onclick = () => { $('bcar').value = $('car').value; const r = ROUTES[$('route').value]; goBook(r[0], r[1]); };
+$('useFare').onclick = () => {
+  const r = route(); $('bcar').value = $('car').value; $('bpeople').value = $('persons').value;
+  goBook(r.from, r.to + (r.stops.length ? ` (via ${r.stops.join(', ')})` : '') + (choice('trip') === '2' ? ', round trip' : ''));
+};
 
 const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const esc = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -197,7 +257,7 @@ $('sform').onsubmit = e => {
   $('pickBook').hidden = false;
   $('pick').classList.remove('arrive'); $('pick').offsetWidth; $('pick').classList.add('arrive');
 };
-$('pickBook').onclick = () => { $('bcar').value = picked; goBook(null, $('dest').value.trim()); };
+$('pickBook').onclick = () => { $('bcar').value = picked; $('bpeople').value = $('people').value; goBook(null, $('dest').value.trim()); };
 
 // Moments album
 const MOMENTS = {
@@ -233,7 +293,7 @@ $('date').min = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String
 let message = '';
 $('booking').onsubmit = e => {
   e.preventDefault();
-  message = `Cab booking request\nName: ${$('name').value}\nMobile: ${$('phone').value}\nPickup: ${$('from').value}\nDrop: ${$('to').value}\nDate: ${$('date').value}\nCar: ${CARS[$('bcar').value][0]}`;
+  message = `Cab booking request\nName: ${$('name').value}\nMobile: ${$('phone').value}\nPickup: ${$('from').value}\nDrop: ${$('to').value}\nDate: ${$('date').value}\nPeople: ${$('bpeople').value}\nCar: ${CARS[$('bcar').value][0]}`;
   $('summary').textContent = message;
   $('wa').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   $('done').hidden = false;
@@ -270,8 +330,30 @@ function onScroll() {
   const p = scrollY / (document.documentElement.scrollHeight - innerHeight) || 0;
   $('bar').style.width = p * 100 + '%';
   $('taxi').style.left = `calc(${p} * (100% - 62px))`;
-  if (!calm && scrollY < innerHeight) $('heroImg').style.transform = `translateY(${scrollY * .15}px)`;
+  if (!calm && scrollY < innerHeight) $('slides').style.transform = `translateY(${scrollY * .15}px)`;
   const b = $('book').getBoundingClientRect();
   document.querySelector('.float').classList.toggle('off', b.top < innerHeight * .8);
 }
 addEventListener('scroll', onScroll, {passive: true}); addEventListener('resize', onScroll); onScroll();
+
+// Hero slideshow: a new photo every 6 seconds.
+const SLIDES = [['hero-jaipur','Jaipur','Hawa Mahal in Jaipur'],['slide-agra','Agra','The Taj Mahal'],['slide-kerala','Kerala','A houseboat on the Kerala backwaters'],['slide-kashmir','Kashmir','A meadow below snow peaks in Kashmir'],['slide-goa','Goa','A beach in Goa'],['slide-delhi','Delhi','India Gate at dusk']];
+let slide = 0, timer;
+let playing = !calm;
+SLIDES.slice(1).forEach(([img, , alt]) => { const el = new Image(); el.src = `images/${img}.jpg`; el.alt = alt; $('slides').append(el); });
+$('dots').innerHTML = SLIDES.map((s, i) => `<button type="button" data-i="${i}" aria-label="Show ${s[1]}"></button>`).join('');
+function show(i) {
+  slide = (i + SLIDES.length) % SLIDES.length;
+  [...$('slides').children].forEach((el, n) => { el.classList.toggle('on', n === slide); el.setAttribute('aria-hidden', n !== slide); });
+  [...$('dots').children].forEach((el, n) => el.setAttribute('aria-current', n === slide));
+  $('caption').textContent = SLIDES[slide][1];
+}
+function play() {
+  clearInterval(timer);
+  if (playing) timer = setInterval(() => show(slide + 1), 6000);
+  $('pause').textContent = playing ? '❚❚' : '▶';
+  $('pause').setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+}
+$('pause').onclick = () => { playing = !playing; play(); };
+$('dots').onclick = e => { if (e.target.dataset.i) { show(+e.target.dataset.i); play(); } };
+show(0); play();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Safar Cabs India</title>
-<meta name="claude:search" content="Demo website for an India cab service. Visitors estimate a fare, filter destinations, compare cars, see a family travel section and prepare a booking message. Yellow and black milestone styling with real photos and a taxi scroll-progress bar.">
+<meta name="claude:search" content="Demo website for an India cab service. Visitors estimate a fare, filter destinations, search 80 places, get a car suggestion, see travel moments and prepare a booking message. Yellow and black milestone styling with real photos and a taxi scroll-progress bar.">
 <meta name="description" content="Outstation, airport and local cabs across India. Check a fare, pick a car and send your booking.">
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700;800&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="logo" href="#home"><span class="stone"></span>Safar Cabs</a>
-  <nav><a href="#fare">Fare</a><a href="#family">Families</a><a href="#places">Destinations</a><a href="#fleet">Fleet</a><a href="#safety">Safety</a><a href="#faq">FAQ</a></nav>
+  <nav><a href="#fare">Fare</a><a href="#family">Moments</a><a href="#places">Destinations</a><a href="#suggest">Suggest a car</a><a href="#fleet">Fleet</a><a href="#safety">Safety</a><a href="#faq">FAQ</a></nav>
   <a class="btn" href="#book">Book a cab</a>
 </header>
 
@@ -51,13 +51,10 @@
 </section>
 
 <section class="band family" id="family">
-  <h2>Travelling with your family? So are we, at heart.</h2>
-  <p class="lead">Grandparents who need the front seat, children who ask "are we there yet?" and more luggage than planned. We drive as if our own family is on board.</p>
-  <div class="album">
-    <figure><img src="images/family-car.jpg" alt="Parents and a smiling toddler at an open car door" loading="lazy"><figcaption>Ready, set, ghoomne chalo!</figcaption></figure>
-    <figure><img src="images/family-road.jpg" alt="A couple and their child walking hand in hand on a village road" loading="lazy"><figcaption>A stop just to stretch our legs</figcaption></figure>
-    <figure><img src="images/family-lake.jpg" alt="Parents lifting their two children beside a lake" loading="lazy"><figcaption>The view was worth the detour</figcaption></figure>
-  </div>
+  <h2>Family, couples, friends: every trip has its moments</h2>
+  <p class="lead">Grandparents who need the front seat, two people who want a quiet drive, or a gang that wants the music louder. We drive as if our own are on board.</p>
+  <div class="filters center" id="moments"></div>
+  <div class="album" id="album"></div>
   <div class="who">
     <h3>Who is coming along?</h3>
     <p>Tap all that apply and we will get the car ready for them.</p>
@@ -69,9 +66,32 @@
 
 <section class="band" id="places">
   <h2>Where do you want to go?</h2>
-  <p class="lead">Filter by the kind of trip, then tap a place to start a booking.</p>
+  <p class="lead">Pick a kind of trip or search for any place, state or faith. Tap a place to start a booking.</p>
   <div class="filters" id="filters"></div>
+  <label for="search" class="searchLabel">Search this section</label>
+  <input id="search" type="search" placeholder="Try Kerala, Sikh, beach, Shimla…" autocomplete="off">
+  <p id="found" aria-live="polite"></p>
   <div class="grid" id="grid"></div>
+  <p class="row more"><button class="btn ghost" id="more"></button></p>
+</section>
+
+<section class="band yellow" id="suggest">
+  <h2>Which car should you take?</h2>
+  <p class="lead">Tell us how many are travelling and where. We will suggest the car.</p>
+  <div class="calc">
+    <form id="sform">
+      <label for="people">Number of people travelling</label><input id="people" type="number" min="1" max="60" value="4" required>
+      <label for="dest">Destination</label><input id="dest" list="placeList" placeholder="Type or pick a place" required autocomplete="off"><datalist id="placeList"></datalist>
+      <button class="btn dark">Suggest my car</button>
+    </form>
+    <div class="ticket" id="pick" aria-live="polite">
+      <img id="pickImg" src="images/car-sedan.jpg" alt="">
+      <h3 id="pickName">Your car will appear here</h3>
+      <p id="pickWhy">Enter your group size and destination, then press the button.</p>
+      <button type="button" class="btn" id="pickBook" hidden>Book this car</button>
+      <small>Photos show a representative car. Model and colour may differ.</small>
+    </div>
+  </div>
 </section>
 
 <section class="band dark" id="services">
@@ -147,7 +167,7 @@
 <footer class="band">
   <p class="logo"><span class="stone"></span>Safar Cabs</p>
   <p>Outstation · Airport · Local hire · Tour packages · Corporate travel</p>
-  <p>Demo website: the business name, fares and policies are samples. Stock photos from Unsplash and Pexels.</p>
+  <p>Demo website: the business name, fares and policies are samples. Stock photos from Unsplash and Pexels; car photos are representative.</p>
   <a href="#home">Back to the start ↑</a>
 </footer>
 

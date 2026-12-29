@@ -36,12 +36,25 @@ const carOptions = CARS.map((c, i) => `<option value="${i}">${c[0]} (${c[1]} sea
 $('car').innerHTML = $('bcar').innerHTML = carOptions;
 $('car').value = $('bcar').value = 1;
 
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let shown = 0, frame;
+function countTo(total) {
+  cancelAnimationFrame(frame);
+  if (still.matches) { shown = total; $('price').textContent = rs(total); return; }
+  const start = shown, t0 = performance.now();
+  (function step(t) {
+    const k = Math.min(1, Math.max(0, t - t0) / 500);
+    shown = start + (total - start) * k;
+    $('price').textContent = rs(shown);
+    if (k < 1) frame = requestAnimationFrame(step);
+  })(t0);
+}
 function fare() {
   const [from, to, km] = ROUTES[$('route').value], car = CARS[$('car').value];
   const trip = +document.querySelector('[name=trip]:checked').value;
   const total = km * trip * car[3] + (trip === 2 ? DRIVER_ALLOWANCE : 0);
   $('routeName').textContent = `${from} ${trip === 2 ? '⇄' : '→'} ${to}, ${car[0]}`;
-  $('price').textContent = rs(total);
+  countTo(total);
   $('breakup').textContent = `About ${km * trip} km × ₹${car[3]} per km` + (trip === 2 ? ` + ₹${DRIVER_ALLOWANCE} driver allowance (same day)` : '');
 }
 $('calc').addEventListener('change', fare); fare();
@@ -92,9 +105,30 @@ $('booking').onsubmit = e => {
 };
 $('copy').onclick = () => navigator.clipboard.writeText(message).then(() => $('copy').textContent = 'Copied', () => $('copy').textContent = 'Select the text above to copy');
 
+// Family helper: [label, people added, promise]
+const WHO = [
+  ['Little ones', 1, 'Tell us their age and ask for a child seat. Extra snack stops are welcome.'],
+  ['Grandparents', 2, 'Help with getting in and out, gentle driving and more frequent breaks.'],
+  ['Women travelling alone', 1, 'Share your live location with home, and ask for your driver\'s details early.'],
+  ['A pet', 0, 'Let us know first so we can send a pet-friendly car. Carry a seat cover.'],
+  ['Lots of luggage', 0, 'Count your bags and we will suggest an SUV or Tempo Traveller.']];
+$('who').innerHTML = WHO.map((w, i) => `<button type="button" data-i="${i}" aria-pressed="false">${w[0]}</button>`).join('');
+$('who').onclick = e => {
+  if (!e.target.dataset.i) return;
+  e.target.setAttribute('aria-pressed', e.target.getAttribute('aria-pressed') !== 'true');
+  const picked = [...$('who').querySelectorAll('[aria-pressed=true]')].map(b => WHO[b.dataset.i]);
+  $('care').innerHTML = picked.map(w => `<li>${w[2]}</li>`).join('');
+  $('pax').value = Math.max(picked.reduce((n, w) => n + w[1], 2), picked.some(w => w[0] === 'Lots of luggage') ? 5 : 0);
+  fit();
+};
+
+// Headline words rise one by one.
+const h1 = document.querySelector('h1');
+h1.innerHTML = h1.textContent.split(' ').map((w, i) => `<span class="word" style="animation-delay:${i * .08}s">${w}</span>`).join(' ');
+
 // Motion: reveal on scroll, hero parallax, taxi progress bar.
 const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), {threshold: .12});
-document.querySelectorAll('main h2,.lead,.ticket,.fleet article,.ticks li,.road li,details').forEach(el => { if (!el.closest('.fleet')) { el.classList.add('reveal'); io.observe(el); } });
+document.querySelectorAll('main h2,.lead,.ticket,figure,.who,.fleet article,.ticks li,.road li,details').forEach(el => { if (!el.closest('.fleet')) { el.classList.add('reveal'); io.observe(el); } });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function onScroll() {
   const p = scrollY / (document.documentElement.scrollHeight - innerHeight) || 0;

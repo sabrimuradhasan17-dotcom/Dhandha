@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Safar Cabs India</title>
-<meta name="claude:search" content="Demo website for an India cab service. Visitors estimate a fare, filter destinations, compare cars and prepare a booking message. Yellow and black milestone styling with real photos and a taxi scroll-progress bar.">
+<meta name="claude:search" content="Demo website for an India cab service. Visitors estimate a fare, filter destinations, compare cars, see a family travel section and prepare a booking message. Yellow and black milestone styling with real photos and a taxi scroll-progress bar.">
 <meta name="description" content="Outstation, airport and local cabs across India. Check a fare, pick a car and send your booking.">
-<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700;800&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="top">
   <a class="logo" href="#home"><span class="stone"></span>Safar Cabs</a>
-  <nav><a href="#fare">Fare</a><a href="#places">Destinations</a><a href="#fleet">Fleet</a><a href="#safety">Safety</a><a href="#faq">FAQ</a></nav>
+  <nav><a href="#fare">Fare</a><a href="#family">Families</a><a href="#places">Destinations</a><a href="#fleet">Fleet</a><a href="#safety">Safety</a><a href="#faq">FAQ</a></nav>
   <a class="btn" href="#book">Book a cab</a>
 </header>
 
@@ -47,6 +47,23 @@
       <button class="btn dark" id="useFare">Book this trip</button>
       <small>Sample rates. Tolls, parking, state permit and GST are extra.</small>
     </div>
+  </div>
+</section>
+
+<section class="band family" id="family">
+  <h2>Travelling with your family? So are we, at heart.</h2>
+  <p class="lead">Grandparents who need the front seat, children who ask "are we there yet?" and more luggage than planned. We drive as if our own family is on board.</p>
+  <div class="album">
+    <figure><img src="images/family-car.jpg" alt="Parents and a smiling toddler at an open car door" loading="lazy"><figcaption>Ready, set, ghoomne chalo!</figcaption></figure>
+    <figure><img src="images/family-road.jpg" alt="A couple and their child walking hand in hand on a village road" loading="lazy"><figcaption>A stop just to stretch our legs</figcaption></figure>
+    <figure><img src="images/family-lake.jpg" alt="Parents lifting their two children beside a lake" loading="lazy"><figcaption>The view was worth the detour</figcaption></figure>
+  </div>
+  <div class="who">
+    <h3>Who is coming along?</h3>
+    <p>Tap all that apply and we will get the car ready for them.</p>
+    <div class="filters" id="who"></div>
+    <ul id="care" aria-live="polite"></ul>
+    <a class="btn" href="#fleet">Show cars that fit us</a>
   </div>
 </section>
 
@@ -130,7 +147,7 @@
 <footer class="band">
   <p class="logo"><span class="stone"></span>Safar Cabs</p>
   <p>Outstation · Airport · Local hire · Tour packages · Corporate travel</p>
-  <p>Demo website: the business name, fares and policies are samples. Photos from Unsplash.</p>
+  <p>Demo website: the business name, fares and policies are samples. Stock photos from Unsplash and Pexels.</p>
   <a href="#home">Back to the start ↑</a>
 </footer>
 

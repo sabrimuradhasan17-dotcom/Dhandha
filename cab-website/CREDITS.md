@@ -16,3 +16,13 @@ Real photographs from Unsplash, used under the [Unsplash License](https://unspla
 | images/jaipur.jpg | https://images.unsplash.com/photo-1599661046289-e31897846e41 |
 | images/bengaluru.jpg | https://images.unsplash.com/photo-1588416936097-41850ab3d86d |
 | images/himachal.jpg | https://images.unsplash.com/photo-1605649487212-47bdab064df7 |
+
+## Family photos
+
+From Pexels, under the [Pexels License](https://www.pexels.com/license/) (free for commercial use). They are stock photos, not customers.
+
+| File | Source image |
+|---|---|
+| images/family-car.jpg | https://images.pexels.com/photos/14124346/pexels-photo-14124346.jpeg |
+| images/family-road.jpg | https://images.pexels.com/photos/20394946/pexels-photo-20394946.jpeg |
+| images/family-lake.jpg | https://images.pexels.com/photos/12924941/pexels-photo-12924941.jpeg |

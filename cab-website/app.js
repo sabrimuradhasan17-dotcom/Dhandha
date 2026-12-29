@@ -336,24 +336,11 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, {passive: true}); addEventListener('resize', onScroll); onScroll();
 
-// Hero slideshow: a new photo every 6 seconds.
-const SLIDES = [['hero-jaipur','Jaipur','Hawa Mahal in Jaipur'],['slide-agra','Agra','The Taj Mahal'],['slide-kerala','Kerala','A houseboat on the Kerala backwaters'],['slide-kashmir','Kashmir','A meadow below snow peaks in Kashmir'],['slide-goa','Goa','A beach in Goa'],['slide-delhi','Delhi','India Gate at dusk']];
-let slide = 0, timer;
-let playing = !calm;
-SLIDES.slice(1).forEach(([img, , alt]) => { const el = new Image(); el.src = `images/${img}.jpg`; el.alt = alt; $('slides').append(el); });
-$('dots').innerHTML = SLIDES.map((s, i) => `<button type="button" data-i="${i}" aria-label="Show ${s[1]}"></button>`).join('');
-function show(i) {
-  slide = (i + SLIDES.length) % SLIDES.length;
+// Hero slideshow: a new photo every 6 seconds, on its own.
+const SLIDES = [['slide-agra','The Taj Mahal'],['slide-kerala','A houseboat on the Kerala backwaters'],['slide-kashmir','A meadow below snow peaks in Kashmir'],['slide-goa','A beach in Goa'],['slide-delhi','India Gate at dusk']];
+SLIDES.forEach(([img, alt]) => { const el = new Image(); el.src = `images/${img}.jpg`; el.alt = alt; el.setAttribute('aria-hidden', 'true'); $('slides').append(el); });
+let slide = 0;
+setInterval(() => {
+  slide = (slide + 1) % $('slides').children.length;
   [...$('slides').children].forEach((el, n) => { el.classList.toggle('on', n === slide); el.setAttribute('aria-hidden', n !== slide); });
-  [...$('dots').children].forEach((el, n) => el.setAttribute('aria-current', n === slide));
-  $('caption').textContent = SLIDES[slide][1];
-}
-function play() {
-  clearInterval(timer);
-  if (playing) timer = setInterval(() => show(slide + 1), 6000);
-  $('pause').textContent = playing ? '❚❚' : '▶';
-  $('pause').setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
-}
-$('pause').onclick = () => { playing = !playing; play(); };
-$('dots').onclick = e => { if (e.target.dataset.i) { show(+e.target.dataset.i); play(); } };
-show(0); play();
+}, 6000);
